@@ -1,8 +1,16 @@
-import React, { useRef, useState, useEffect, type ReactNode, type MouseEventHandler, type UIEvent } from 'react';
+import React , {
+    useRef ,
+    useState ,
+    useEffect ,
+    type ReactNode ,
+    type MouseEventHandler ,
+    type UIEvent ,
+    type SetStateAction , type Dispatch
+} from 'react';
 import { motion, useInView } from 'motion/react';
 import "../Styles/ScrollStack.css"
-import type {Test} from "../Models/test.ts";
-import {Form } from "react-bootstrap";
+import {Button , Form} from "react-bootstrap";
+import type {options , StudentResponses} from "../Models/StudentResponses.ts";
 
 interface AnimatedItemProps {
     children: ReactNode;
@@ -32,14 +40,21 @@ const AnimatedItem: React.FC<AnimatedItemProps> = ({ children, delay = 0, index,
 };
 
 interface AnimatedListProps {
-    items: Test[] | null;
-    onItemSelect?: (item: Test, index: number) => void;
+    items: any[] | null;
+    onItemSelect?: (item: any, index: number) => void;
     showGradients?: boolean;
     enableArrowNavigation?: boolean;
     className?: string;
     itemClassName?: string;
     displayScrollbar?: boolean;
     initialSelectedIndex?: number;
+    setOption : Dispatch<SetStateAction<string>>,
+    option : string,
+    setResponses : Dispatch<SetStateAction<StudentResponses[]>>,
+    responses : StudentResponses[],
+    submitAnwer : () => Promise<void>,
+    generateTest : () => Promise<void>,
+    submitLoading : boolean
 }
 
 export const AnimatedList: React.FC<AnimatedListProps> = ({
@@ -50,7 +65,14 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
                                                        className = '',
                                                        itemClassName = '',
                                                        displayScrollbar = true,
-                                                       initialSelectedIndex = -1
+                                                       initialSelectedIndex = -1,
+                                                       setOption,
+                                                       option,
+                                                       setResponses,
+                                                       responses,
+                                                       submitAnwer,
+                                                       submitLoading,
+                                                       generateTest
                                                    }) => {
     const listRef = useRef<HTMLDivElement>(null);
     const [selectedIndex, setSelectedIndex] = useState<number>(initialSelectedIndex);
@@ -118,6 +140,19 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
         setKeyboardNav(false);
     }, [selectedIndex, keyboardNav]);
 
+    console.log(option)
+
+
+    function handleChange(e : React.ChangeEvent<HTMLInputElement>, question_id : number){
+        setOption(e.target.value)
+        setResponses([...responses, {questionId : question_id, answer : e.target.value as options }])
+        // const updatedResponses = [...responses];
+        // if(selectedIndex !== -1){
+        //     updatedResponses[selectedIndex] = { question_id: items ? items[selectedIndex].id : "", answer: option };
+        //     setResponses(updatedResponses);
+        // }
+    }
+
     return (
         <div className={`scroll-list-container ${className}`}>
             <div ref={listRef} className={`scroll-list ${!displayScrollbar ? 'no-scrollbar' : ''}`} onScroll={handleScroll}>
@@ -135,26 +170,39 @@ export const AnimatedList: React.FC<AnimatedListProps> = ({
                         }}
                     >
                         <div className={`item ${selectedIndex === index ? 'selected' : ''} ${itemClassName}`}>
-                            <Form>
+                            <Form id="myForm" className="form" onSubmit={(e)=> {
+                                e.preventDefault()
+                                submitAnwer()
+                            }}>
                                 <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
-                                    <Form.Label className="text-white">{item?.question}</Form.Label>
-                                    {item.options.map(opt=>(
+                                    <Form.Label className="text-white fs-4">
+                                        {/*<span className="start-0 position-relative">{item?.id}</span>*/}
+                                        {item?.question_text}
+                                    </Form.Label>
+                                    {Object.entries(item.options).map(([key, value])=>(
                                         <Form.Check
+                                            onChange={(e)=>handleChange(e, item.id)}
                                             className="text-white"
                                             type="radio"
                                             id="radio1"
                                             name="myRadioGroup"
-                                            label={opt}
-                                            value={opt}
+                                            label={value as string}
+                                            value={key}
                                             // onChange={handleChange}
                                         />
                                     ))}
                                 </Form.Group>
 
+
                             </Form>
                         </div>
                     </AnimatedItem>
                 ))}
+                <div className="d-flex justify-content-center gap-4">
+
+                    <Button type="submit" form="myForm" >{ submitLoading ? "Analyzing..." : "Submit Answer" }</Button>
+                    <Button onClick={generateTest} >Regenerate Test</Button>
+                </div>
             </div>
             {showGradients && (
                 <>

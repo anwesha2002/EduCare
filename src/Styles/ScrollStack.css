@@ -1,6 +1,6 @@
 .scroll-list-container {
     position: relative;
-    width: 50vw;
+    width: 75vw;
     height : 100vh
 }
 
@@ -71,3 +71,5 @@
     pointer-events: none;
     transition: opacity 0.3s ease;
 }
+
+

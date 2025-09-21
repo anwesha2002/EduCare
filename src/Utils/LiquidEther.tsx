@@ -85,7 +85,7 @@ export default function LiquidEther({
     const resizeRafRef = useRef<number | null>(null);
 
     useEffect(() => {
-        if (!mountRef.current) return;
+        if (!mountRef?.current) return;
 
         function makePaletteTexture(stops: string[]): THREE.DataTexture {
             let arr: string[];
@@ -1066,7 +1066,7 @@ export default function LiquidEther({
             }
         }
 
-        const container = mountRef.current;
+        const container = mountRef?.current;
         container.style.position = container.style.position || 'relative';
         container.style.overflow = container.style.overflow || 'hidden';
 

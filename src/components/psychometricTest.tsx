@@ -1,22 +1,37 @@
-import {generateAiResponse} from "../AI_Setup/generateAiResponse.ts";
-import { useLocation } from 'react-router-dom'
+import {
+
+    PsychometricTestGenerator ,
+} from "../AI_Setup/generateAiResponse.ts";
+import {useLocation , useNavigate} from 'react-router-dom'
 import LiquidEther from "../Utils/LiquidEther.tsx";
 import {useEffect , useState} from "react";
 import "../Styles/testWindow.css"
 import type {Test} from "../Models/test.ts";
 import Lottie from "lottie-react";
 import {AnimatedList} from "../Utils/ScrollStack.tsx";
+import type {StudentResponses} from "../Models/StudentResponses.ts";
 
 export function PsychometricTest() {
 
     const location = useLocation();
 
-    const [testQuestions, setTestQuestions] = useState<Test[] | null>(null)
+    const [testQuestions, setTestQuestions] = useState<Test | null >(null)
     const [animationData, setAnimationData] = useState<any>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | undefined | any>("");
+    const [option, setOption] = useState<string>("")
+    const [responses, setResponses] = useState<StudentResponses[]>([]);
+    const [submitLoading, setSubmitLoading] = useState<boolean>(false);
+    // const [result, setResult] = useState<AIResponse | null>(null);
+    // const [currentQuestion, setCurrentQuestion] = useState(0);
 
     console.log(location)
+
+    useEffect ( () => {
+        const questions = localStorage.getItem("testQuestions")
+        if(!questions) return
+        setTestQuestions ( JSON.parse(questions) )
+    } , [] );
 
     useEffect(() => {
         // Convert .lottie to .json URL or use a JSON version
@@ -26,30 +41,60 @@ export function PsychometricTest() {
             .catch(err => console.error('Error loading animation:', err));
     }, []);
 
-    async function Test() {
+    async function generateTest() {
 
         if(!location) return
 
         setLoading(true)
-        await generateAiResponse(location.state?.age)
+        setTestQuestions(null)
+
+        const generator  = new PsychometricTestGenerator ()
+        await generator?.generateCareerTest()
             .then((res)=> {
-                localStorage.setItem("testQuestions", JSON.stringify(res))
-                const result = localStorage.getItem("testQuestions")
-
-                if(!result) return
-
-                setTestQuestions(JSON.parse(result))
-                // setTestQuestions ( res )
+                localStorage.setItem("testQuestions", JSON.stringify(res) )
             })
             .then(()=>setLoading(false))
-            .catch((err)=>setError(err as string))
+            .catch((err)=> setError(err))
+
+
+        // await generateAiResponse(location.state?.age)
+        //     .then((res)=> {
+        //         localStorage.setItem("testQuestions", JSON.stringify(res))
+        //         const result = localStorage.getItem("testQuestions")
+        //
+        //         if(!result) return
+        //
+        //         setTestQuestions(JSON.parse(result))
+        //         // setTestQuestions ( res )
+        //     })
+        //     .then(()=>setLoading(false))
+        //     .catch((err)=> {
+        //         console.log(err)
+        //         setError ( err )
+        //     })
 
 
     }
 
-    console.log(testQuestions)
+    const navigate = useNavigate()
 
-    // const items = ['Item 1', 'Item 2', 'Item 3', 'Item 4', 'Item 5', 'Item 6', 'Item 7', 'Item 8', 'Item 9', 'Item 10'];
+    async function submitAnwer() {
+        console.log(responses)
+        setSubmitLoading(true)
+        const generator = new PsychometricTestGenerator();
+        await generator.analyzeResponses(responses, testQuestions)
+            .then((res)=> {
+                localStorage.setItem("AIResponse",JSON.stringify(res))
+            })
+            .then(()=> {
+                setSubmitLoading ( false )
+            })
+            .then(()=>{setTimeout(()=>{navigate("/result")})})
+        // setResult(analysis);
+    }
+
+    // console.log(result)
+
 
     return (
         <div style={{  position: 'relative' }} className="bg-black vh-100 w-100 ">
@@ -75,21 +120,28 @@ export function PsychometricTest() {
             <div className="position-absolute top-50 start-50 translate-middle ">
 
                 {
-                    error ?  <span className="text-danger">error</span> : <>
+                    error ?  <span className="text-danger"> { error } </span> : <>
                     {
-                        testQuestions ?
+                        testQuestions && Array.isArray(testQuestions?.questions) && testQuestions?.questions?.length > 0  ?
                             // {testQuestions.map((item, index) => (
 
                             <AnimatedList
-                                items={testQuestions}
+                                items={testQuestions?.questions}
                                 onItemSelect={(item, index) => console.log(item, index)}
                                 showGradients={true}
                                 enableArrowNavigation={true}
                                 displayScrollbar={true}
+                                setOption={setOption}
+                                option={option}
+                                setResponses={setResponses}
+                                responses={responses}
+                                submitAnwer={submitAnwer}
+                                submitLoading={submitLoading}
+                                generateTest={generateTest}
                             />
 
                             // ))}
-                            : <button className="test_button  " onClick={Test}>
+                            : <button className="test_button  " onClick={generateTest}>
                                 { loading && animationData ?
                                     <Lottie
                                         animationData={animationData}
