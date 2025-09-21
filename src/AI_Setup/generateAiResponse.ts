@@ -1,4 +1,3 @@
-import {GoogleGenAI} from "@google/genai";
 import { GoogleGenerativeAI} from '@google/generative-ai';
 import {SYSTEM_PROMPT_FOR_EDUCATION , SYSTEM_PROMPT_RESOURCES} from "../Constants/prompt.ts";
 import type {path , Test} from "../Models/test.ts";
@@ -313,7 +312,7 @@ export class WebResourcesFinder {
     }
 
     // Validate and filter resources based on quality criteria
-    async validateResources(resourceData) {
+    async validateResources(resourceData: any) {
         const validationPrompt = `Validate the following resource data for quality and accuracy:
 
     Resource Data: ${JSON.stringify(resourceData, null, 2)}
@@ -449,41 +448,43 @@ export class WebResourcesFinder {
     }
 
     // Extract just the URLs for quick access
-    extractUrls(resourceData) {
-        const urls = {
-            google: [],
-            youtube: []
-        };
-
-        if (resourceData.google_resources) {
-            urls.google = resourceData.google_resources.map(resource => resource.url);
-        }
-
-        if (resourceData.youtube_resources) {
-            urls.youtube = resourceData.youtube_resources.map(resource => resource.url);
-        }
-
-        return urls;
-    }
+    // extractUrls(resourceData) {
+    //     const urls = {
+    //         google: [],
+    //         youtube: []
+    //     };
+    //
+    //     if (resourceData.google_resources) {
+    //         urls.google = resourceData.google_resources.map((resource : any) => resource.url);
+    //     }
+    //
+    //     if (resourceData.youtube_resources) {
+    //         urls.youtube = resourceData.youtube_resources.map((resource: any) => resource.url);
+    //     }
+    //
+    //     return urls;
+    // }
 
     // Filter resources by content type
-    filterByContentType(resourceData, contentType) {
-        const filtered = {...resourceData};
-
-        if (filtered.google_resources) {
-            filtered.google_resources = filtered.google_resources.filter(
-                resource => resource.content_type.toLowerCase().includes(contentType.toLowerCase())
-            );
-        }
-
-        return filtered;
-    }
+    // filterByContentType(resourceData, contentType) {
+    //     const filtered = {...resourceData};
+    //
+    //     if (filtered.google_resources) {
+    //         filtered.google_resources = filtered.google_resources.filter(
+    //             resource => resource.content_type.toLowerCase().includes(contentType.toLowerCase())
+    //         );
+    //     }
+    //
+    //     return filtered;
+    // }
 }
 
 // Usage Examples
+// eslint-disable-next-line @typescript-eslint/no-unused-vars,@typescript-eslint/ban-ts-comment
+// @ts-expect-error
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function findLearningResources() {
-    const API_KEY = 'your-gemini-api-key';
-    const finder = new WebResourcesFinder(API_KEY);
+    const finder = new WebResourcesFinder();
 
     try {
         // Example 1: Single keyword search
@@ -578,7 +579,7 @@ export class ATSResumeGenerator {
     }
 
     // Analyze and improve existing resume for better ATS score
-    async optimizeExistingResume(resumeText, targetField) {
+    async optimizeExistingResume(resumeText : string, targetField : string) {
         const prompt = `Analyze and optimize the following resume to achieve 90+ ATS score for ${targetField} field:
 
     Current Resume:
@@ -608,7 +609,7 @@ export class ATSResumeGenerator {
     }
 
     // Generate multiple resume variations for different roles
-    async generateResumePDF(resumeData , options : {
+    async generateResumePDF(resumeData : any , options : {
         format : string,
         margin : number,
         fontSize : {
@@ -657,10 +658,10 @@ export class ATSResumeGenerator {
                 secondary: '#34495e',
                 accent: '#3498db'
             },
-            fonts = {
-                primary: 'helvetica',
-                secondary: 'helvetica'
-            }
+            // fonts = {
+            //     primary: 'helvetica',
+            //     secondary: 'helvetica'
+            // }
         } = options;
 
         // Create new PDF document
@@ -675,10 +676,10 @@ export class ATSResumeGenerator {
         let yPosition = margin;
 
         // Helper functions
-        const addText = (text, x, y, options : any = {}) => {
+        const addText = (text : any, x : any, y : any, options : any = {}) => {
             const {
                 fontSize: textSize = fontSize.content,
-                fontStyle = 'normal',
+                // fontStyle = 'normal',
                 color = colors.primary,
                 align = 'left',
                 maxWidth = pageWidth - 2 * margin
@@ -706,7 +707,7 @@ export class ATSResumeGenerator {
             return textSize * 0.35;
         };
 
-        const addLine = (y, color = colors.secondary) => {
+        const addLine = (y : any, color = colors.secondary) => {
             const r = parseInt(color.slice(1, 3), 16);
             const g = parseInt(color.slice(3, 5), 16);
             const b = parseInt(color.slice(5, 7), 16);
@@ -714,7 +715,7 @@ export class ATSResumeGenerator {
             pdf.line(margin, y, pageWidth - margin, y);
         };
 
-        const checkPageBreak = (requiredSpace) => {
+        const checkPageBreak = (requiredSpace : any) => {
             if (yPosition + requiredSpace > pageHeight - margin) {
                 pdf.addPage();
                 yPosition = margin;
@@ -834,7 +835,7 @@ export class ATSResumeGenerator {
                 });
                 yPosition += educationHeight + 3;
 
-                content.education.forEach(edu => {
+                content.education.forEach((edu : any) => {
                     checkPageBreak(20);
 
                     // Degree and Institution
@@ -887,7 +888,7 @@ export class ATSResumeGenerator {
                 });
                 yPosition += projectsHeight + 3;
 
-                content.projects.forEach(project => {
+                content.projects.forEach((project : any) => {
                     checkPageBreak(25);
 
                     // Project Title and Technologies
@@ -919,7 +920,7 @@ export class ATSResumeGenerator {
 
                     // Key Achievements (bullet points)
                     if (project.key_achievements && project.key_achievements.length > 0) {
-                        project.key_achievements.forEach(achievement => {
+                        project.key_achievements.forEach((achievement : any) => {
                             checkPageBreak(10);
                             const bulletHeight = addText(`• ${achievement}`, margin + 5, yPosition, {
                                 fontSize: fontSize.content,
@@ -945,7 +946,7 @@ export class ATSResumeGenerator {
                 });
                 yPosition += experienceHeight + 3;
 
-                content.experience.forEach(exp => {
+                content.experience.forEach((exp : any) => {
                     checkPageBreak(30);
 
                     // Position and Company
@@ -966,7 +967,7 @@ export class ATSResumeGenerator {
 
                     // Responsibilities
                     if (exp.responsibilities && exp.responsibilities.length > 0) {
-                        exp.responsibilities.forEach(resp => {
+                        exp.responsibilities.forEach((resp : any) => {
                             checkPageBreak(10);
                             const respHeight = addText(`• ${resp}`, margin + 5, yPosition, {
                                 fontSize: fontSize.content,
@@ -992,7 +993,7 @@ export class ATSResumeGenerator {
                 });
                 yPosition += certificationsHeight + 3;
 
-                content.certifications.forEach(cert => {
+                content.certifications.forEach((cert : any) => {
                     checkPageBreak(10);
 
                     const certText = `${cert.name} | ${cert.issuing_organization}${cert.date_obtained ? ` | ${cert.date_obtained}` : ''}`;
@@ -1016,7 +1017,7 @@ export class ATSResumeGenerator {
                 });
                 yPosition += achievementsHeight + 3;
 
-                content.achievements.forEach(achievement => {
+                content.achievements.forEach((achievement : any) => {
                     checkPageBreak(10);
 
                     const achievementText = `${achievement.title} | ${achievement.organization}${achievement.date ? ` | ${achievement.date}` : ''}`;
@@ -1047,7 +1048,7 @@ export class ATSResumeGenerator {
     // Generate and download resume PDF
 
     // Generate and download resume PDF
-    async generateAndDownloadResume(userdata, filename = null) {
+    async generateAndDownloadResume(userdata : userDetails, filename = null) {
         try {
             // Step 1: Generate resume data
             console.log('Generating resume content...');
@@ -1085,7 +1086,7 @@ export class ATSResumeGenerator {
     }
 
     // Preview PDF in browser (opens in new tab)
-    async previewResume(userdata) {
+    async previewResume(userdata : userDetails) {
         try {
             const resumeData = await this.generateResume(userdata);
             const pdf = await this.generateResumePDF(resumeData);
@@ -1107,6 +1108,8 @@ export class ATSResumeGenerator {
     }
 
     // Generate PDF blob for further processing
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-expect-error
     async generatePDFBlob(userdata) {
         try {
             const resumeData = await this.generateResume(userdata);

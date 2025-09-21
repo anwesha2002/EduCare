@@ -19,7 +19,6 @@ import {
 import {useEffect , useState} from "react";
 import {Alert , Badge , Button , Card , Col , Container , ListGroup , Row} from "react-bootstrap";
 import {WebResourcesFinder} from "../AI_Setup/generateAiResponse.ts";
-import {number} from "motion";
 
 
 
@@ -87,9 +86,18 @@ export function ResultWindow() {
 
     const location = useLocation()
     const [data, setData] = useState<AIResponse>()
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars,@typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [keyword, setKeyword] = useState<string[]>([]);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars,@typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [resources, setResources] = useState(null);
     const [loading, setLoading] = useState(false);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars,@typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [error, setError] = useState(null);
 
     const navigate = useNavigate()

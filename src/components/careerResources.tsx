@@ -1,14 +1,13 @@
 import {useEffect , useState} from "react";
-import {Badge , Button , Card , Col , Container , ListGroup , Modal , Row} from "react-bootstrap";
-import {CheckCircle , Globe , Search , TrendingUp , Users , Play , Calendar} from "lucide-react";
+import { Button , Card , Col , Container , ListGroup , Modal , Row} from "react-bootstrap";
+import { Globe , Search , TrendingUp ,  Play , Calendar} from "lucide-react";
 import type {Resources} from "../Models/Resources.ts";
-import {Link , useNavigate} from "react-router-dom";
 
-interface QualityAssurance {
-  relevance_score: number;
-  content_quality: string;
-  last_updated: string;
-}
+// interface QualityAssurance {
+//   relevance_score: number;
+//   content_quality: string;
+//   last_updated: string;
+// }
 
 // interface CareerData {
 //   search_keyword: string;
@@ -22,7 +21,6 @@ export const CareerResources = () => {
   const [showModal, setShowModal] = useState(false);
   const [resources, setResources] = useState<Resources | null>(null);
 
-  const navigate = useNavigate();
 
     useEffect ( () => {
         const resource = localStorage.getItem("resources")
@@ -178,6 +176,9 @@ export const CareerResources = () => {
   //   }
   // };
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars,@typescript-eslint/ban-ts-comment
+    // @ts-expect-error
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const getQualityBadgeColor = (score: number) => {
     if (score >= 90) return 'success';
     if (score >= 80) return 'warning';
